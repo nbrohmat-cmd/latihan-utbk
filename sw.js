@@ -1,9 +1,9 @@
 /* sw.js — service worker: aset statis cache-dulu + segarkan di latar; navigasi jaringan-dulu; API GAS TIDAK pernah di-cache.
  * Naikkan VERSI setiap rilis agar HP pengguna mengambil berkas baru. */
-var VERSI = 'utbk-1.0.0';
-var ASET = ['./', './index.html', './manifest.json', './css/app.css?v=1.0.0',
-  './js/config.js?v=1.0.0', './js/ikon.js?v=1.0.0', './js/inti.js?v=1.0.0', './js/grafik.js?v=1.0.0', './js/hal-siswa.js?v=1.0.0',
-  './js/ujian.js?v=1.0.0', './js/hal-ortu.js?v=1.0.0', './js/app.js?v=1.0.0',
+var VERSI = 'utbk-1.1.0';
+var ASET = ['./', './index.html', './manifest.json', './css/app.css?v=1.1.0',
+  './js/config.js?v=1.1.0', './js/ikon.js?v=1.1.0', './js/inti.js?v=1.1.0', './js/grafik.js?v=1.1.0', './js/hal-siswa.js?v=1.1.0',
+  './js/ujian.js?v=1.1.0', './js/hal-ortu.js?v=1.1.0', './js/hal-admin.js?v=1.1.0', './js/app.js?v=1.1.0',
   './ikon/icon-192.png', './ikon/icon-512.png', './ikon/favicon.png', './ikon/apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {

@@ -17,7 +17,7 @@ Router.daftar('masuk', {
     var peran = HST.masukPeran || 'siswa';
     ctx.el.innerHTML = '<div class="masuk-wrap"><div class="masuk"><div class="gagang"></div><div class="ilus">' + Ilus('buku').replace('class="ilus"', 'width="96" height="72"') + '</div>' +
       '<h1>Latihan UTBK Berjenjang</h1><p class="muted" style="margin-top:4px">Latihan rutin, naik level pelan-pelan.</p>' +
-      '<form novalidate><div class="seg" role="tablist"><button type="button" data-peran="siswa">Siswa</button><button type="button" data-peran="ortu">Orang Tua</button></div>' +
+      '<form novalidate><div class="seg tiga" role="tablist"><button type="button" data-peran="siswa">Siswa</button><button type="button" data-peran="ortu">Orang Tua</button><button type="button" data-peran="admin">Admin</button></div>' +
       '<div style="margin-top:18px"><label class="label" for="kode" id="lbl-kode"></label><input class="input" id="kode" autocomplete="username" autocapitalize="characters" spellcheck="false"></div>' +
       '<div id="blok-pin" style="margin-top:14px"><label class="label" for="pin">PIN</label><div class="pin-wrap"><input class="input" id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="Masukkan 6 digit PIN">' +
       '<button type="button" class="ikon-btn" id="lihat-pin" aria-label="Tampilkan PIN">' + ik('mata') + '</button></div></div>' +
@@ -27,11 +27,12 @@ Router.daftar('masuk', {
     function atur(p) {
       peran = HST.masukPeran = p;
       $$('[data-peran]', el).forEach(function (b) { b.classList.toggle('on', b.dataset.peran === p); b.setAttribute('aria-selected', b.dataset.peran === p); });
-      $('#lbl-kode', el).textContent = p === 'ortu' ? 'Kode Orang Tua' : 'Kode Siswa';
-      kode.placeholder = p === 'ortu' ? 'Contoh: K7MQ2XPA' : 'Contoh: UTBK-AB12';
+      $('#lbl-kode', el).textContent = p === 'ortu' ? 'Kode Orang Tua' : p === 'admin' ? 'Kode Admin' : 'Kode Siswa';
+      kode.placeholder = p === 'ortu' ? 'Contoh: K7MQ2XPA' : p === 'admin' ? 'Contoh: ADM-AB12' : 'Contoh: UTBK-AB12';
       $('#blok-pin', el).hidden = p === 'ortu';
-      $('#kaki', el).innerHTML = (p === 'ortu' ? 'Kode Orang Tua (8 karakter) diberikan oleh admin. Orang tua hanya dapat melihat data dan menandai pembahasan.' : 'Lupa Kode Siswa atau PIN? Hubungi admin atau orang tua.') +
-        (MODE_DEMO && window.Demo ? '<div class="pill info" style="margin-top:10px;white-space:normal">Coba demo · Siswa: <b>DEMO-01</b> PIN <b>123456</b> · Orang tua: <b>ORTUDEMO</b></div>' : '');
+      $('#kaki', el).innerHTML = (p === 'ortu' ? 'Kode Orang Tua (8 karakter) diberikan oleh admin. Orang tua hanya dapat melihat data dan menandai pembahasan.'
+        : p === 'admin' ? 'Kode Admin & PIN tampil di Log eksekusi saat setup dijalankan di Apps Script.' : 'Lupa Kode Siswa atau PIN? Hubungi admin atau orang tua.') +
+        (MODE_DEMO && window.Demo ? '<div class="demo-hint">Coba demo · Siswa: <b>DEMO-01</b> PIN <b>123456</b> · Orang tua: <b>ORTUDEMO</b> · Admin: <b>ADM-DEMO</b> PIN <b>123456</b></div>' : '');
       $('#salah', el).textContent = ''; kode.classList.remove('salah');
     }
     atur(peran);
@@ -41,7 +42,7 @@ Router.daftar('masuk', {
       e.preventDefault();
       var k = kode.value.trim(), p = pin.value.trim(), btn = $('#tombol-masuk', el), salah = $('#salah', el);
       if (!k) { salah.textContent = $('#lbl-kode', el).textContent + ' wajib diisi.'; kode.classList.add('salah'); kode.focus(); return; }
-      if (peran === 'siswa' && !/^\d{6}$/.test(p)) { salah.textContent = 'PIN terdiri dari 6 angka.'; pin.focus(); return; }
+      if (peran !== 'ortu' && !/^\d{6}$/.test(p)) { salah.textContent = 'PIN terdiri dari 6 angka.'; pin.focus(); return; }
       btn.classList.add('sibuk'); btn.textContent = 'Memeriksa'; salah.textContent = '';
       Sesi.masuk(peran, k, p).then(function () {
         Shell.pasang(); location.hash = '#/' + Router.beranda();
@@ -176,7 +177,7 @@ Router.daftar('hasil', {
 
 /* ======================= PEMBAHASAN (siswa & orang tua) ======================= */
 Router.daftar('pembahasan', {
-  judul: 'Pembahasan', peran: ['siswa', 'ortu'], nav: 'beranda',
+  judul: 'Pembahasan', peran: ['siswa', 'ortu', 'admin'], nav: 'beranda',
   muat: function (arg) { return [['hasil.pembahasan', { id_hasil: arg[0] }]]; },
   render: function (ctx) {
     var id = ctx.arg[0];
@@ -186,7 +187,7 @@ Router.daftar('pembahasan', {
       var hit = { semua: d.item.length, salah: 0, ragu: 0, benar: 0 };
       d.item.forEach(function (x) { if (x.hasil === 'benar') hit.benar++; else hit.salah++; if (x.ragu) hit.ragu++; });
       var cocok = function (x) { return f === 'semua' || (f === 'benar' && x.hasil === 'benar') || (f === 'salah' && x.hasil !== 'benar') || (f === 'ragu' && x.ragu); };
-      var kembali = Sesi.peran() === 'ortu' ? '#/ortu' : '#/hasil/' + id;
+      var kembali = Sesi.peran() === 'ortu' ? '#/ortu' : Sesi.peran() === 'admin' ? '#/admin-hasil' : '#/hasil/' + id;
       var h = '<div class="kepala-hal"><a class="ikon-btn" href="' + kembali + '" aria-label="Kembali">' + ik('panahKiri') + '</a><div><div class="sub"><span class="chip ' + d.hasil.subtes + '">' + d.hasil.subtes + '</span>' + labelLevel(d.hasil.level) + (d.hasil.jenis === 'remedial' ? ' · Remedial' : '') + '</div>' +
         '<h1>Pembahasan</h1><p class="muted" style="font-size:13px">Skor ' + d.hasil.skor + '% · ' + tgl(d.hasil.waktu_selesai, true) + '</p></div></div>';
       if (d.catatanOrtu) h += '<div class="kartu petal" style="margin-bottom:14px;font-size:14px">' + ik('hati', 's') + ' <b>Catatan orang tua:</b> ' + esc(d.catatanOrtu) + '</div>';
@@ -201,7 +202,7 @@ Router.daftar('pembahasan', {
           '<p class="tanya" style="margin-top:10px;font-size:15px">' + esc(x.q) + '</p>' + (x.img ? '<img src="' + esc(x.img) + '" alt="Gambar soal" style="max-width:100%;border-radius:12px;margin-top:8px">' : '') +
           '<div class="opsi-b">' + x.o.map(function (t, i) {
             var hrf = 'ABCDE'[i], k = hrf === x.kunci ? 'kunci' : (hrf === x.jawab ? 'keliru' : '');
-            return '<div class="' + k + '"><span class="hrf">' + hrf + '</span><span style="flex:1">' + esc(t) + '</span>' + (hrf === x.jawab ? '<small>' + (Sesi.peran() === 'ortu' ? 'Jawaban anak' : 'Jawabanmu') + '</small>' : '') + '</div>';
+            return '<div class="' + k + '"><span class="hrf">' + hrf + '</span><span style="flex:1">' + esc(t) + '</span>' + (hrf === x.jawab ? '<small>' + (Sesi.peran() === 'siswa' ? 'Jawabanmu' : 'Jawaban siswa') + '</small>' : '') + '</div>';
           }).join('') + '</div><div class="penjelasan"><b>Pembahasan:</b> ' + esc(x.bahas || 'Belum ada pembahasan untuk soal ini.') + '</div></article>';
       });
       ctx.el.innerHTML = h + '</div>';
@@ -252,7 +253,7 @@ Router.daftar('profil', {
         '<div class="kartu tumpuk"><button class="btn dua blok" id="pasang">' + ik('pasang') + 'Pasang aplikasi di layar utama</button>' +
         '<button class="btn dua blok" id="segar">' + ik('segar') + 'Segarkan data</button>' +
         '<button class="btn dua blok" style="color:var(--bad)" onclick="Shell.keluar()">' + ik('keluar') + 'Keluar</button></div>' +
-        '<p class="muted" style="text-align:center;font-size:12px">Latihan UTBK Berjenjang · versi ' + (CFG.VERSI || '1.0.0') + (API.lastMs ? ' · server ' + API.lastMs + ' ms' : '') + '</p></div>';
+        '<p class="muted" style="text-align:center;font-size:12px">Latihan UTBK Berjenjang · versi ' + VERSI_APP + (API.lastMs ? ' · server ' + API.lastMs + ' ms' : '') + '</p></div>';
       $('#pasang', ctx.el).onclick = function () { Pasang.tawarkan(); };
       $('#segar', ctx.el).onclick = function () { var t = this; t.classList.add('sibuk'); Q('auth.boot', { _fresh: true }, { paksa: true }).then(function (nb) { Data.isi('auth.boot', {}, nb); Sesi.simpanBoot(nb); Toast.tampil('Data sudah terbaru.', 'ok'); Router.segarkanDiam(); }, function (e) { t.classList.remove('sibuk'); Toast.tampil(e.message, 'bad'); }); };
     });

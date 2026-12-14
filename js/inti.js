@@ -3,6 +3,7 @@
  * Pola: gas-scale-turbo2 §4.
  */
 var CFG = window.CONFIG || {};
+var VERSI_APP = '1.1.0';
 var MODE_DEMO = !CFG.GAS_API_URL || /GANTI|PASTE|URL_GAS/i.test(CFG.GAS_API_URL);
 
 /* ======================= util ======================= */
@@ -66,8 +67,8 @@ var Modal = {
 };
 
 /* ======================= klien API ======================= */
-var BACA = { 'auth.boot': 1, 'soal.ambil': 1, 'hasil.pembahasan': 1 };    // aksi baca: boleh diulang otomatis & digabung
-var TULIS = { 'auth.login': 1, 'ujian.kumpul': 1, 'ortu.tandai': 1 };     // setelah aksi ini, cache klien ditandai basi
+var BACA = { 'auth.boot': 1, 'soal.ambil': 1, 'hasil.pembahasan': 1, 'admin.hasil': 1, 'admin.bank': 1 };    // aksi baca: boleh diulang otomatis & digabung
+var TULIS = { 'auth.login': 1, 'ujian.kumpul': 1, 'ortu.tandai': 1, 'admin.siswa.simpan': 1, 'admin.ortu.simpan': 1, 'admin.resetPin': 1, 'admin.aktif': 1, 'admin.gantiPin': 1, 'admin.segarkan': 1 };     // setelah aksi ini, cache klien ditandai basi
 function ApiError(code, message) { this.code = code || 'SERVER'; this.message = message || 'Terjadi kesalahan.'; }
 ApiError.prototype = Object.create(Error.prototype);
 
@@ -237,7 +238,7 @@ var Router = {
   seq: 0, kini: null,
   daftar: function (id, def) { Halaman[id] = def; },
   parse: function () { var h = (location.hash || '').replace(/^#\/?/, '').split('?')[0]; var a = h.split('/').filter(String).map(decodeURIComponent); return { id: a[0] || '', arg: a.slice(1) }; },
-  beranda: function () { return Sesi.peran() === 'ortu' ? 'ortu' : 'beranda'; },
+  beranda: function () { var p = Sesi.peran(); return p === 'ortu' ? 'ortu' : p === 'admin' ? 'admin' : 'beranda'; },
   tampilkan: function (o) {
     o = o || {};
     var r = this.parse(), def = Halaman[r.id];
@@ -304,15 +305,18 @@ var Shell = {
     var peran = Sesi.peran(), top = $('#top'), nav = $('#nav-m');
     if (!Sesi.ada()) { top.innerHTML = ''; nav.innerHTML = ''; top.hidden = true; nav.hidden = true; return; }
     top.hidden = false; nav.hidden = false;
-    var menu = peran === 'ortu' ? [['ortu', 'home', 'Dashboard'], ['laporan', 'grafik', 'Laporan']] : [['beranda', 'home', 'Beranda'], ['riwayat', 'history', 'Riwayat'], ['profil', 'user', 'Profil']];
+    var menu = peran === 'ortu' ? [['ortu', 'home', 'Dashboard'], ['laporan', 'grafik', 'Laporan']]
+      : peran === 'admin' ? [['admin', 'home', 'Ringkasan'], ['akun', 'user', 'Akun'], ['admin-hasil', 'grafik', 'Hasil'], ['bank', 'buku', 'Bank Soal']]
+      : [['beranda', 'home', 'Beranda'], ['riwayat', 'history', 'Riwayat'], ['profil', 'user', 'Profil']];
+    var adaKeluar = peran === 'ortu' || peran === 'admin';
     var link = function (m) { return '<a href="#/' + m[0] + '" data-nav="' + m[0] + '">' + ik(m[1]) + '<span>' + m[2] + '</span></a>'; };
     top.innerHTML = '<div class="top-in"><a class="logo" href="#/' + Router.beranda() + '"><span class="logo-ik">' + ik('cap') + '</span><span>Latihan UTBK Berjenjang</span></a><span class="sp"></span>' +
-      '<nav class="nav-d">' + menu.map(link).join('') + '</nav>' + (peran === 'ortu' ? '<span id="slot-anak"></span><button class="ikon-btn" title="Keluar" onclick="Shell.keluar()">' + ik('keluar') + '</button>' : '') + '</div>';
-    nav.innerHTML = menu.map(link).join('') + (peran === 'ortu' ? '<a href="javascript:void 0" onclick="Shell.keluar()">' + ik('keluar') + '<span>Keluar</span></a>' : '');
+      '<nav class="nav-d">' + menu.map(link).join('') + '</nav>' + (adaKeluar ? (peran === 'ortu' ? '<span id="slot-anak"></span>' : '') + '<button class="ikon-btn" title="Keluar" onclick="Shell.keluar()">' + ik('keluar') + '</button>' : '') + '</div>';
+    nav.innerHTML = menu.map(link).join('') + (adaKeluar ? '<a href="javascript:void 0" onclick="Shell.keluar()">' + ik('keluar') + '<span>Keluar</span></a>' : '');
     this.banner();
   },
   aktif: function (id, def) {
-    var nav = def && def.nav || id; if (nav === 'beranda' && Sesi.peran() === 'ortu') nav = 'ortu';
+    var nav = def && def.nav || id; if (nav === 'beranda' && Sesi.peran() === 'ortu') nav = 'ortu'; if (nav === 'beranda' && Sesi.peran() === 'admin') nav = 'admin-hasil';
     $$('[data-nav]').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-nav') === nav); if (a.classList.contains('on')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     var shell = !(def && def.shell === false) && Sesi.ada();
     $('#top').hidden = !shell; $('#nav-m').hidden = !shell;

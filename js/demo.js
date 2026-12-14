@@ -2,7 +2,7 @@
  * Hanya dimuat bila GAS_API_URL belum diisi DAN berkas demo-data.js ada. Data tersimpan di localStorage perangkat ini.
  * JANGAN unggah demo-data.js ke GitHub Pages produksi (berisi kunci jawaban). */
 var Demo = !window.DEMO_BANK ? undefined : (function () {
-  var KEY = 'utbk_demo_db_v1', PK = { Siswa: 'id_siswa', OrangTua: 'id_ortu', Hasil: 'id_hasil', Pembahasan: 'id' };
+  var KEY = 'utbk_demo_db_v1', PK = { Admin: 'id_admin', Siswa: 'id_siswa', OrangTua: 'id_ortu', Hasil: 'id_hasil', Pembahasan: 'id' };
   var bank = {}, idx = {}, rate = {}, db;
   (window.DEMO_BANK ? window.DEMO_BANK.rows : []).forEach(function (r) {
     var o = {}; window.DEMO_BANK.head.forEach(function (h, i) { o[h] = r[i]; });
@@ -14,7 +14,7 @@ var Demo = !window.DEMO_BANK ? undefined : (function () {
     return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); }
   function waktu(d) { var x = new Date((d || new Date()).getTime() + 7 * 3600e3), p = function (n) { return ('0' + n).slice(-2); };
     return x.getUTCFullYear() + '-' + p(x.getUTCMonth() + 1) + '-' + p(x.getUTCDate()) + ' ' + p(x.getUTCHours()) + ':' + p(x.getUTCMinutes()) + ':' + p(x.getUTCSeconds()); }
-  function simpan() { LS.set(KEY, { Siswa: db.Siswa, OrangTua: db.OrangTua, Hasil: db.Hasil, Pembahasan: db.Pembahasan }); }
+  function simpan() { LS.set(KEY, { Admin: db.Admin, Siswa: db.Siswa, OrangTua: db.OrangTua, Hasil: db.Hasil, Pembahasan: db.Pembahasan }); }
   var env = {
     db: {
       all: function (t) { return t === 'Subtes' ? CC.SUBTES_AWAL : (db[t] || []); },
@@ -32,7 +32,8 @@ var Demo = !window.DEMO_BANK ? undefined : (function () {
     waktu: waktu,
     paket: function (s, l, p) { return bank[s + '|' + l + '|' + p] || []; },
     daftarPaket: function (s, l) { return Object.keys(idx[s + '|' + l] || {}).sort(CC.urutPaket); },
-    rate: { get: function (k) { return rate[k]; }, put: function (k, v) { rate[k] = v; } }
+    rate: { get: function (k) { return rate[k]; }, put: function (k, v) { rate[k] = v; } },
+    segarkan: function () { }
   };
   CC.env = env;
   db = LS.get(KEY, null);
@@ -53,6 +54,7 @@ var Demo = !window.DEMO_BANK ? undefined : (function () {
     });
     simpan();
   }
+  if (!db.Admin) { db.Admin = [{ id_admin: 'A0001', nama: 'Admin Demo', kode_admin: 'ADM-DEMO', pin_hash: CC.hashPin('A0001', '123456'), aktif: 'TRUE' }]; simpan(); }
   function jalankan(req) {
     CC.env = env;
     if (req.action === 'batch') return { ok: true, data: ((req.payload || {}).calls || []).slice(0, 10).map(function (c) {

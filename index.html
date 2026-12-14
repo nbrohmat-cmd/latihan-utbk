@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&family=Quicksand:wght@600;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="./css/app.css?v=1.0.0">
+<link rel="stylesheet" href="./css/app.css?v=1.1.0">
 </head>
 <body>
 <div id="bilah"></div>
@@ -24,12 +24,12 @@
 <nav id="nav-m" class="nav-m" hidden aria-label="Menu utama"></nav>
 <div id="toast" aria-live="polite"></div>
 <noscript><p style="padding:20px">Aplikasi ini membutuhkan JavaScript.</p></noscript>
-<script src="./js/config.js?v=1.0.0"></script>
+<script src="./js/config.js?v=1.1.0"></script>
 <script>
   // Muat skrip berurutan. Mode demo (URL backend belum diisi) memuat logika & data contoh bila berkasnya ada.
   (function () {
-    var V = '1.0.0', u = (window.CONFIG || {}).GAS_API_URL || '', demo = !u || /GANTI|PASTE|URL_GAS/i.test(u);
-    var f = ['ikon', 'inti', 'grafik', 'hal-siswa', 'ujian', 'hal-ortu'];
+    var V = '1.1.0', u = (window.CONFIG || {}).GAS_API_URL || '', demo = !u || /GANTI|PASTE|URL_GAS/i.test(u);
+    var f = ['ikon', 'inti', 'grafik', 'hal-siswa', 'ujian', 'hal-ortu', 'hal-admin'];
     if (demo) f = f.concat(['logika', 'demo-data', 'demo']);
     f.push('app');
     f.forEach(function (n) { var s = document.createElement('script'); s.src = './js/' + n + '.js?v=' + V; s.async = false; document.head.appendChild(s); });
