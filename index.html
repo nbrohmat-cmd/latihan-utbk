@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Latihan UTBK Berjenjang</title>
+<meta name="description" content="Latihan soal UTBK-SNBT berjenjang dengan timer, skor instan, pembahasan, dan pantauan orang tua.">
+<meta name="theme-color" content="#F9F0FF">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./ikon/favicon.png">
+<link rel="apple-touch-icon" href="./ikon/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Latihan UTBK">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&family=Quicksand:wght@600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="./css/app.css?v=1.0.0">
+</head>
+<body>
+<div id="bilah"></div>
+<div id="banner" class="banner" role="status"></div>
+<header id="top" class="top" hidden></header>
+<main id="isi" aria-live="polite"><div class="isi-hal"><div class="sk" style="height:150px;margin:18px 0 14px"></div><div class="sk" style="height:96px;margin-bottom:14px"></div><div class="sk" style="height:96px"></div></div></main>
+<nav id="nav-m" class="nav-m" hidden aria-label="Menu utama"></nav>
+<div id="toast" aria-live="polite"></div>
+<noscript><p style="padding:20px">Aplikasi ini membutuhkan JavaScript.</p></noscript>
+<script src="./js/config.js?v=1.0.0"></script>
+<script>
+  // Muat skrip berurutan. Mode demo (URL backend belum diisi) memuat logika & data contoh bila berkasnya ada.
+  (function () {
+    var V = '1.0.0', u = (window.CONFIG || {}).GAS_API_URL || '', demo = !u || /GANTI|PASTE|URL_GAS/i.test(u);
+    var f = ['ikon', 'inti', 'grafik', 'hal-siswa', 'ujian', 'hal-ortu'];
+    if (demo) f = f.concat(['logika', 'demo-data', 'demo']);
+    f.push('app');
+    f.forEach(function (n) { var s = document.createElement('script'); s.src = './js/' + n + '.js?v=' + V; s.async = false; document.head.appendChild(s); });
+  })();
+</script>
+</body>
+</html>

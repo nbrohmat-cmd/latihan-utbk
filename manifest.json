@@ -1,0 +1,17 @@
+{
+  "name": "Latihan UTBK Berjenjang",
+  "short_name": "Latihan UTBK",
+  "description": "Latihan soal UTBK-SNBT berjenjang dengan timer, skor instan, pembahasan, dan pantauan orang tua.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FCF6FA",
+  "theme_color": "#F9F0FF",
+  "lang": "id",
+  "icons": [
+    { "src": "./ikon/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./ikon/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./ikon/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
